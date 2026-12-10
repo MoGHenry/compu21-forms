@@ -74,6 +74,11 @@
           "ext-pcntl": "8.0",
           "ext-posix": "8.0"
         },
+        "audit": {
+          "ignore": {
+            "PKSA-nc2w-7z6g-9cgp": "compu21-forms: jane-php/json-schema-runtime 7.x has no fixed version that jolicode/slack-php-api 4.x accepts; only OpnForm's Slack log handler loads it, to read Slack's JSON replies, and this fork configures no Slack token. Drop this once OpnForm moves off 7.x."
+          }
+        },
         "allow-plugins": {
           "pestphp/pest-plugin": true,
           "php-http/discovery": true
