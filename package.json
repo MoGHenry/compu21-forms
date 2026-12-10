@@ -1,0 +1,13 @@
+{
+  "name": "compu21-forms-tooling",
+  "private": true,
+  "description": "The commit hooks' tools for this fork: Prettier through lint-staged on the files the fork adds, and the scripts .githooks/commit-msg runs. OpnForm's own code keeps client/package.json and api/composer.json.",
+  "scripts": {
+    "typecheck": "echo 'typecheck: no TypeScript of ours yet; the deploy Worker adds its check here'",
+    "test": "cd client && npm run test -- --run"
+  },
+  "devDependencies": {
+    "lint-staged": "17.6.0",
+    "prettier": "3.9.10"
+  }
+}

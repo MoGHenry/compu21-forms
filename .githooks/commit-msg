@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Typecheck and test each commit but one whose subject starts with "test(": the tests it adds fail until the
+# feat(...) commit after it (Henry's choice on #8). CI runs both on every pull request that needs its Student app
+# job. $1 is the file with the message; its first line that is not blank or a comment is the subject.
+set -euo pipefail
+case "$(sed -n '/^[^#[:space:]]/{p;q;}' "$1")" in
+  "test("*) exit 0 ;;
+esac
+# A commit whose tree is HEAD's changes no file, as the reword fixup scripts/reword-commit.sh makes: the hook ran on
+# that tree when HEAD was committed, unless HEAD is a test( commit or skipped it. A `git commit --amend` that changes
+# only the message skips too, so a test( commit reworded that way into another type gets no run here, only CI's.
+# This comes before the unset below: `git commit <paths>` hands its hooks a GIT_INDEX_FILE of its own.
+if head_tree=$(git rev-parse --verify --quiet 'HEAD^{tree}' 2>/dev/null) && [[ $(git write-tree 2>/dev/null) == "$head_tree" ]]; then
+  exit 0
+fi
+# Git hands its hooks GIT_DIR, GIT_INDEX_FILE and the like; kept, they would send the tests' git commands to the
+# repository being committed to.
+unset "${!GIT_@}"
+bun run typecheck
+bun run test

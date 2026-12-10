@@ -22,3 +22,8 @@ client/.env.*
 !api/.env.example
 !client/.env.example
 .help-center-docs/
+
+# compu21-forms: session worktrees and local Claude Code settings
+.claude/worktrees/
+.claude/settings.local.json
+/node_modules/
