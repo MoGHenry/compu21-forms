@@ -49,8 +49,9 @@ jobs:
         run: scripts/check-guardrail-live.test.sh
 
       - name: No secret in any commit this brings in
-        # Not the whole tree: OpnForm's own tests and docs hold 33 lines the scanner reads as keys (2026-12-10). A pull
-        # request that merges OpnForm's main brings its commits in, and fails here on those lines; Henry merges it.
+        # Not the whole tree: OpnForm's own files hold about 30 lines the scanner reads as keys, and three .env files
+        # it refuses outright (2026-12-10). A pull request that merges OpnForm's main fails here when its commits touch one of
+        # those files; Henry merges it.
         env:
           FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
           TO: ${{ github.event.pull_request.head.sha || github.sha }}
