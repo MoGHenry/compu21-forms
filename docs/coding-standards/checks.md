@@ -6,12 +6,12 @@ The rules a command checks, and where it runs. Read this when a check fails, or 
 
 `git config core.hooksPath .githooks` turns them on, once per clone (`CLAUDE.md`).
 
-| Hook       | Runs                                                                                                                                     | Fails when                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| pre-commit | `scripts/check-secrets.sh` on the staged files, then lint-staged: Prettier on the files this fork adds (`.lintstagedrc.json`)            | a staged file holds what reads as a key, or is a file that must not be committed; lint-staged is not installed (`bun install`) |
-| commit-msg | `bun run typecheck` and `bun run test` from the root `package.json`, for every commit but a `test(...)` one and one that changes no file | the client's Vitest run fails; `typecheck` checks nothing until the deploy Worker adds its TypeScript                          |
+| Hook       | Runs                                                                                                                                                    | Fails when                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| pre-commit | `scripts/check-secrets.sh` on the staged files, then lint-staged: Prettier on the files this fork adds (`.lintstagedrc.json`)                           | a staged file holds what reads as a key, or is a file that must not be committed; lint-staged is not installed (`bun install`) |
+| commit-msg | `bun run typecheck` and `bun run test` from the root `package.json`, for every commit but a `test(...)` one and one that changes no file; about 45–50 s | the client's Vitest run fails; `typecheck` checks nothing until the deploy Worker adds its TypeScript                          |
 
-Prettier runs on the files this fork adds only: on OpnForm's files it would rewrite their style, and every merge of OpnForm's `main` would conflict.
+Prettier runs on the files this fork adds only: on OpnForm's files it would rewrite their style, and every merge of OpnForm's `main` would conflict. `deploy/` is not in the list, since `deploy/scaleway/` is OpnForm's: the PR that adds the deploy Worker adds its directory.
 
 ## CI
 
@@ -25,4 +25,4 @@ Prettier runs on the files this fork adds only: on OpnForm's files it would rewr
 
 The guardrail hook (`.claude/hooks/block-dangerous-git.sh`, `GREEN_JOBS`) lets a merge through only when the four named jobs pass and no other check fails or is pending; its test reads the names from both workflows.
 
-`ci-cd.yml` is OpnForm's, without its Scaleway and Docker Hub release jobs (removed 2026-12-10, with the workflows they called). The secret scan reads commits, not the whole tree: OpnForm's tests and docs hold 33 lines the scanner reads as keys.
+`ci-cd.yml` and the workflows it calls are OpnForm's, changed in four lines only, so merging OpnForm's updates stays cheap: its three publishing jobs (Scaleway images, the Docker client and Docker Hub images) also require `github.repository == 'OpnForm/OpnForm'`, so they never run here, and its CI-only `JWT_SECRET` carries `check-secrets: allow`. OpnForm's `scripts/tests/dependency-security.test.mjs`, run by the client job, asserts the shape of these jobs and workflows: deleting one turns that job red. The Discord workflow is deleted; nothing asserts it. The secret scan reads commits, not the whole tree: OpnForm's files hold about 30 lines the scanner reads as keys, among them CI-only values, and three `.env` files it refuses outright.

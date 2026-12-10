@@ -4,7 +4,7 @@ Judgement calls for the code this fork adds itself: the deploy Worker and its co
 
 ### An `as` states a fact the code has already checked
 
-A type assertion turns the compiler off for one value, so it is right only where the lines before it proved the type: a type guard, a parse, a lookup that cannot miss. Where nothing proved it, give the value the type it really has, `unknown` if need be, and narrow it. Price, balance and ledger code is where a wrong assertion becomes a silent bug, and agents write most of this code.
+A type assertion turns the compiler off for one value, so it is right only where the lines before it proved the type: a type guard, a parse, a lookup that cannot miss. Where nothing proved it, give the value the type it really has, `unknown` if need be, and narrow it. Configuration and request-handling code is where a wrong assertion becomes a silent bug, and agents write most of this code.
 
 Source: ADR 0102 [L68](https://github.com/MoGHenry/compu21-web/blob/main/docs/adr/0102-technology-stack.md#language-strict-typescript).
 
@@ -44,7 +44,7 @@ Source: the reviews of [#8](https://github.com/MoGHenry/compu21-web/issues/8) an
 
 ### A test owns what it leaves behind
 
-Vitest runs the tests in a new order each run (checks.md, Tests), and other sessions run the same tests on this machine at the same time. So a test owns the rows, files and servers it makes: rows of its own, which it deletes with `onTestFinished`; files under a temporary directory of its own, or with the run's process id in their names; and a server on a free port. A test that cannot keep to this, as typed lint needs its files inside a tsconfig, says so in a comment and in its checks.md row.
+Tests may run in any order, and other sessions run the same tests on this machine at the same time. So a test owns the rows, files and servers it makes: rows of its own, which it deletes with `onTestFinished`; files under a temporary directory of its own, or with the run's process id in their names; and a server on a free port. A test that cannot keep to this says so in a comment.
 
 In compu21-web, a test #140 merged left its rows in D1 for a later test to fail on, as [data.md](https://github.com/MoGHenry/compu21-web/blob/main/docs/coding-standards/data.md#a-tests-d1-rows-are-its-own) tells. #66's review found that its temporary tsconfigs had fixed names, so two runs would delete each other's, and they took the process id. And the student app's end-to-end tests used any server on 4173, another session's included, so the session for #156 and #159 ran them through an uncommitted private config, which then made its PR body's G12 row untrue, until the /retro of 2026-11-08.
 

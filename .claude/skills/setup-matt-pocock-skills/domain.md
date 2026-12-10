@@ -28,4 +28,4 @@
 
 输出和已有 ADR 冲突时，明说出来：
 
-> _和 ADR-0003（first-party event log 是记录系统）冲突，但值得重开，因为……_
+> _和 ADR-0001（部署在 Cloudflare Containers）冲突，但值得重开，因为……_

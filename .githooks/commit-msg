@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Typecheck and test each commit but one whose subject starts with "test(": the tests it adds fail until the
-# feat(...) commit after it (Henry's choice on #8). CI runs both on every pull request that needs its Student app
-# job. $1 is the file with the message; its first line that is not blank or a comment is the subject.
+# feat(...) commit after it (Henry's choice in compu21-web). Here the test is the client's Vitest run, which OpnForm's
+# CI also runs on every pull request. $1 is the file with the message; its first line that is not blank or a comment is the subject.
 set -euo pipefail
 case "$(sed -n '/^[^#[:space:]]/{p;q;}' "$1")" in
   "test("*) exit 0 ;;

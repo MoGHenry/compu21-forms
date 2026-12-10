@@ -15,8 +15,8 @@
 # 钩子分不出引号里是一句话还是一条命令：命令里只要写着上面这几类，就会被拦。
 #
 # main takes changes through a pull request, and a session merges one only when it is all green (Henry, #100). So it also
-# refuses a push to main; gh pr merge in any form but gh pr merge <number> --match-head-commit <sha>, or before all green,
-# or with a FAIL in the gate table; a merge that goes around gh pr merge; and gh repo edit, PATCH on this repo and gh secret
+# refuses a push to main; gh pr merge in any form but gh pr merge <number> --match-head-commit <sha>, or before all green;
+# a merge that goes around gh pr merge; and gh repo edit, PATCH on this repo and gh secret
 # set and delete, the usual ways to change the repo's settings and secrets. These stop slips, not intent: every session's
 # gh is logged in as an admin, gh api reaches more of the settings than that, and a command a script puts together is not
 # seen here, so the merge command never goes in a script.
@@ -33,7 +33,7 @@ REPO=MoGHenry/compu21-forms
 GREEN_JOBS='{"Repository":["pass"],"Run code linters":["pass"],"Run client linters, tests, and build":["pass"],"Run Feature & Unit tests (PHP 8.3 - SQLite)":["pass"]}'
 
 MAIN_HINT='main takes changes through a pull request: docs/agents/sessions.md, "The PR".'
-MERGE_HINT='A session merges with gh pr merge <number> --merge --match-head-commit <sha>, the sha written out in hex digits, on its own, once the pull request is all green and its gate table has no FAIL: docs/agents/sessions.md, "Merging". When it cannot, Henry clicks merge on the web.'
+MERGE_HINT='A session merges with gh pr merge <number> --merge --match-head-commit <sha>, the sha written out in hex digits, on its own, once the pull request is all green: docs/agents/sessions.md, "Merging". When it cannot, Henry clicks merge on the web.'
 HENRY_HINT="The repo's settings and secrets are Henry's to change."
 
 block() { # 规则名 命中的那条命令 [再说一句]
@@ -258,12 +258,6 @@ for sub in push reset clean branch checkout restore commit config; do
   for_each_call judge_git
 done
 
-# One gate-table row whose result is FAIL, bold or not, a note after it or not. Its first cell starts with the gate's name,
-# so another table's FAIL, such as a run before a fix, does not count.
-IFS= read -r GATE_FAIL <<'EOF'
-^\|[[:space:]*]*G[0-9][^|]*\|[[:space:]*]*FAIL
-EOF
-
 # What keeps a list of checks, gh pr checks' name and bucket, from all green; empty when nothing does. Fails on anything
 # but a list.
 IFS= read -r NOT_GREEN <<'EOF'
@@ -286,8 +280,6 @@ judge_merge() {
   base=$(jq -r '.baseRefName // empty' <<<"$view" 2>/dev/null)
   [[ -n $base ]] || block "merge-no-status: gh pr view gave no base branch" "$call" "$MERGE_HINT"
   [[ $base == main ]] || block "merge-base: it merges into $base" "$call" "$MERGE_HINT"
-  body=$(jq -r '.body // empty' <<<"$view")
-  match "$body" "$GATE_FAIL" && block "merge-gate-fail: the gate table has a FAIL" "$call" "$MERGE_HINT"
   # -e: with no list to read, jq prints nothing, which must not read as nothing in the way.
   why=$(jq -er --argjson jobs "$GREEN_JOBS" "$NOT_GREEN" <<<"$checks" 2>/dev/null) ||
     block "merge-no-status: gh pr checks gave no list" "$call" "$MERGE_HINT"

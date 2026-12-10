@@ -91,7 +91,7 @@ No allow rule covers the merge. When the permission check denies it, the session
 
 A PR that changes `.github/workflows/` is Henry's to merge: `gh`'s login has no `workflow` scope, so GitHub refuses a session's merge. The session tells Henry the PR is all green and ready to click, and does the after-merge steps once `gh pr view <n> --json state` says `MERGED`.
 
-A PR that merges OpnForm's `main` into this fork's brings OpnForm's commits in, and the commit scan in `ci.yml` fails on lines in OpnForm's tests and docs that read as keys: Henry merges it on the web.
+A PR that merges OpnForm's `main` into this fork's brings OpnForm's commits in, and the commit scan in `ci.yml` fails when one of them touches a file of OpnForm's the scanner hits (`docs/coding-standards/checks.md`, CI): Henry merges such a PR on the web.
 
 After the merge, the session:
 

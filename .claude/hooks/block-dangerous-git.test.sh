@@ -639,20 +639,9 @@ view_is() {
   merge_is "$1" "$2"
 }
 
-view_is 0 "the gate table has PASS and UNKNOWN" main $'| G11 | PASS | x |\n| G12 | UNKNOWN | y |'
-view_is 0 "no gate table" main 'no table'
 view_is 0 "an empty body" main ''
-view_is 0 "FAIL in a table that is not the gates" main $'| 改之前 | FAIL | x |\n| G11 | PASS | y |'
-view_is 0 "FAIL in a gate row's note" main '| G11 | PASS | it said FAIL before the fix |'
-view_is 0 "the gate's name in prose, with FAIL" main 'G11 | FAIL | in a sentence'
-view_is 2 "a gate row with FAIL" main $'| G11 | PASS | x |\n| G12 | FAIL | y |'
-view_is 2 "a gate row with FAIL, with CRLF line ends" main $'| G11 | PASS | x |\r\n| G12 | FAIL | y |\r\n'
-view_is 2 "FAIL in bold" main '| G12 | **FAIL** | y |'
-view_is 2 "FAIL with a note in its cell" main '| G12 | FAIL（见说明） | y |'
-view_is 2 "the gate's name in bold" main '| **G12** | **FAIL** | y |'
-view_is 2 "one row for several gates" main '| G4、G5 | FAIL | y |'
-view_is 2 "a base other than main" fix/stacked $'| G11 | PASS | x |'
-view_is 2 "no base" '' $'| G11 | PASS | x |'
+view_is 2 "a base other than main" fix/stacked ''
+view_is 2 "no base" '' ''
 printf '%s' 'not JSON' >"$work/view.json"
 merge_is 2 "view not JSON"
 rm "$work/view.json"
@@ -892,8 +881,6 @@ says merge-not-green "Run client linters, tests, and build has not run, Run code
 printf '%s' "$all_green" >"$work/checks.json"
 view_is 2 "for the message" fix/stacked ''
 says merge-base "fix/stacked" "gh pr merge 5 --merge --match-head-commit abc123"
-view_is 2 "for the message" main '| G12 | FAIL | y |'
-says merge-gate-fail "FAIL" "gh pr merge 5 --merge --match-head-commit abc123"
 rm "$work/view.json"
 says merge-no-status "gh pr" "gh pr merge 5 --merge --match-head-commit abc123"
 

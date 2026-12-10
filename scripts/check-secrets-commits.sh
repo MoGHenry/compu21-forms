@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replays pre-commit's secret scan on each commit after <from>, up to <to>: every file the commit adds or changes, whole,
-# as the commit holds it. Merges, rebases, cherry-picks, reverts and web edits commit without pre-commit, and the CI scan of
-# the tracked files reads one tree, while a merge brings all of a branch's commits into main's history, a key added and
+# as the commit holds it. Merges, rebases, cherry-picks, reverts and web edits commit without pre-commit, and a scan of the
+# tracked files would read one tree, while a merge brings all of a branch's commits into main's history, a key added and
 # deleted again among them.
 #
 #   scripts/check-secrets-commits.sh <from> <to>    exit 0 when no commit has a hit, 1 when one does, 2 when it could not scan
