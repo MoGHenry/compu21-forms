@@ -1,0 +1,70 @@
+# CI for what this fork adds: the tests of the hooks and scripts that came from compu21-web, and a secret scan of the
+# commits a change brings in. OpnForm's own checks, its linters and its PHP, client and e2e tests, stay in ci-cd.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo:
+    name: Repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The commit scan reads history.
+          fetch-depth: 0
+
+      - name: The secret scanner's tests
+        run: scripts/check-secrets.test.sh
+
+      - name: The GitHub text checker's tests
+        run: scripts/check-gh-text.test.sh
+
+      - name: The git guardrail's tests
+        run: .claude/hooks/block-dangerous-git.test.sh
+
+      - name: The commit-msg hook's tests
+        run: .githooks/commit-msg.test.sh
+
+      - name: The reword script's tests
+        run: scripts/reword-commit.test.sh
+
+      - name: The shared checkout sync's tests
+        run: scripts/sync-shared-checkout.test.sh
+
+      - name: The live guardrail proof's tests
+        run: scripts/check-guardrail-live.test.sh
+
+      - name: No secret in any commit this brings in
+        # Not the whole tree: OpnForm's own tests and docs hold 33 lines the scanner reads as keys (2026-12-10). A pull
+        # request that merges OpnForm's main brings its commits in, and fails here on those lines; Henry merges it.
+        env:
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/check-secrets-commits.sh "$FROM" "$TO"
+
+      - name: This workflow passes actionlint
+        # ci.yml only: OpnForm's workflows are its own.
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/ci.yml
