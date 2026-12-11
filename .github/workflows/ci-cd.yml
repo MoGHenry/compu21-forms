@@ -516,7 +516,7 @@ jobs:
       APP_KEY: base64:ZGF0YWJhc2UtY29tcGF0aWJpbGl0eS1xYS1rZXktMDA=
       APP_URL: http://127.0.0.1:8089
       FRONT_URL: http://127.0.0.1:3100
-      JWT_SECRET: isolated-linux-image-ci-only-32-byte-key
+      JWT_SECRET: isolated-linux-image-ci-only-32-byte-key # CI-only; check-secrets: allow
       SELF_HOSTED: "false"
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
@@ -634,7 +634,7 @@ jobs:
   publish-scaleway-images:
     name: Publish validated Scaleway images
     needs: [release-readiness]
-    if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'OpnForm/OpnForm' # the fork publishes to no OpnForm account
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -669,7 +669,7 @@ jobs:
   build-docker-client:
     name: Build release client
     needs: [release-readiness]
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'OpnForm/OpnForm' }}
     uses: ./.github/workflows/docker-client-release.yml
     with:
       release_tag: ${{ github.ref_name }}
@@ -681,7 +681,7 @@ jobs:
   publish-docker-images:
     name: Push Docker images to Docker Hub
     needs: [release-readiness, build-docker-client]
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'OpnForm/OpnForm' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
